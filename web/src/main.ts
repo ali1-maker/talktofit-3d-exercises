@@ -1,4 +1,5 @@
 import { ExercisePlayer, type Mistake, type Sex } from './player'
+import { AR } from './embed-ar'
 
 interface Exercise {
   id: string
@@ -15,6 +16,19 @@ const time = $<HTMLInputElement>('time')
 const search = $<HTMLInputElement>('search')
 const filter = $<HTMLSelectElement>('muscle')
 const message = $('message')
+
+// Embedded mode: ?embed=1 hides the library, ?lang=ar shows the labels in Arabic. Used by the Samla app.
+const params = new URLSearchParams(location.search)
+const embed = params.has('embed')
+const lang = params.get('lang') ?? ''
+const tr = (text: string) => (lang === 'ar' ? (AR[text] ?? text) : text)
+if (embed) {
+  document.body.classList.add('embed')
+  if (lang === 'ar') {
+    document.documentElement.lang = 'ar'
+    document.documentElement.dir = 'rtl'
+  }
+}
 
 let exercises: Exercise[] = []
 let shown: Exercise[] = []
@@ -72,7 +86,7 @@ function press() {
   for (const b of document.querySelectorAll<HTMLElement>('[data-sex]')) {
     b.setAttribute('aria-pressed', String(b.dataset.sex === sex))
   }
-  $('play').textContent = player.playing ? 'Pause' : 'Play'
+  $('play').textContent = tr(player.playing ? 'Pause' : 'Play')
 }
 
 async function open() {
@@ -86,8 +100,8 @@ async function open() {
   $('forms').hidden = !next.mistakes.length
   document.title = `${next.name} · TalktoFit 3D Exercises`
   $('name').textContent = next.name
-  $('muscles').replaceChildren(...next.muscles.map((m, i) => chip(m.name, () => pickMuscle(muscle === i + 1 ? 0 : i + 1))))
-  $('mistakes').replaceChildren(...next.mistakes.map((m) => chip(m.label, () => (mistake?.id === m.id && wrong ? show(null, false) : show(m, true)))))
+  $('muscles').replaceChildren(...next.muscles.map((m, i) => chip(tr(m.name), () => pickMuscle(muscle === i + 1 ? 0 : i + 1))))
+  $('mistakes').replaceChildren(...next.mistakes.map((m) => chip(tr(m.label), () => (mistake?.id === m.id && wrong ? show(null, false) : show(m, true)))))
   time.max = String(next.frames - 1)
   mark()
   press()
@@ -194,6 +208,10 @@ addEventListener('keydown', (e) => {
     press()
   }
 })
+
+if (lang === 'ar') {
+  for (const b of document.querySelectorAll<HTMLElement>('[data-sex],[data-form]')) b.textContent = tr(b.textContent ?? '')
+}
 
 fetch(`${import.meta.env.BASE_URL}catalog.json`)
   .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
