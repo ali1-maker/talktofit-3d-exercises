@@ -8,6 +8,12 @@
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/style.css" />
+    <style>
+      /* Embedded mode (?embed=1): only the player, no library list */
+      body.embed #library, body.embed #top h2, body.embed #sex, body.embed #previous, body.embed #next { display: none !important; }
+      body.embed main { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; }
+      body.embed #stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+    </style>
   </head>
   <body>
     <aside id="library">
